@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>How It Works — Shariah Trades</title>
+<style>
+  :root{
+    --bg:#081316; --card:#0e2730; --muted:#fbfbfb;
+    --accent:#d6a500; --accent-2:#ffd966;
+    --radius:14px; --gap:20px;
+    --shadow:0 10px 30px rgba(0,0,0,0.45);
+    font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+  }
+  nav a:hover {
+      color: #facc15;
+    }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:#e6f2f1;line-height:1.55;overflow-x:hidden;padding-bottom:60px;
+  background-image: url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQjZwGlWG9nLwEsh6YGnzkCNQkZlo1Xj-tGabyBVGq8ipvkfi9q9vf7d4reBsrlSLSIuyQ&usqp=CAU");
+background-repeat: no-repeat;
+      background-size: cover;
+      background-attachment: fixed;}
+  .container{max-width:1100px;margin:0 auto;padding:32px 18px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+  header .brand{font-weight:700;font-size:18px}
+  nav{display:flex;gap:12px}
+  nav a{color:var(--muted);text-decoration:none;font-size:14px}
+  h1{font-size:28px;margin:10px 0 8px;color:var(--accent-2)}
+  p.lead{color:var(--muted);margin-top:0}
+  /* Steps grid */
+  .steps{display:grid;grid-template-columns:1fr;gap:24px;margin-top:20px}
+  @media(min-width:880px){.steps{grid-template-columns:repeat(2,1fr)}}
+  .step-card{background:linear-gradient(180deg, rgba(142, 105, 105, 0.46), rgba(218, 166, 166, 0.559));border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:transform .28s ease}
+  .step-card:hover{transform:translateY(-6px)}
+  .step-head{display:flex;gap:12px;align-items:center}
+  .icon{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;font-size:22px;color:#04251a;font-weight:700;flex-shrink:0}
+  .title{font-weight:700}
+  .muted{color:var(--muted);font-size:14px;margin-top:8px}
+  .cta-btn{margin-top:14px;display:inline-block;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#04251a;font-weight:700;border:none;cursor:pointer;box-shadow:0 8px 22px rgba(214,165,0,0.12)}
+  /* small info row */
+  .info-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+  .pill{background:rgba(255,255,255,0.02);padding:8px 10px;border-radius:10px;font-size:13px;color:var(--muted)}
+  /* live price box */
+  .live-box{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px;border-radius:12px;background:rgba(255,255,255,0.02)}
+  .price{font-weight:800;font-size:20px}
+  .small{font-size:13px;color:var(--muted)}
+  /* sparkline */
+  canvas.spark{width:100%;height:40px;display:block}
+  /* accordion */
+  .accordion{margin-top:12px;border-radius:10px;overflow:hidden}
+  .acc-item{border-top:1px solid rgba(255,255,255,0.03)}
+  .acc-btn{width:100%;text-align:left;padding:12px;background:transparent;border:none;color:inherit;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+  .acc-panel{padding:12px;background:rgba(255,255,255,0.01);color:var(--muted);display:none}
+  .hint{font-size:13px;color:var(--muted)}
+  /* modal */
+  .modal{display:none;position:fixed;inset:0;background:linear-gradient(rgba(1,6,8,0.6),rgba(1,6,8,0.6));backdrop-filter:blur(4px);z-index:999;align-items:center;justify-content:center;padding:24px}
+  .modal-card{background:var(--card);padding:18px;border-radius:12px;max-width:420px;width:100%;box-shadow:var(--shadow)}
+  .field{margin-top:10px}
+  input[type="text"], input[type="email"], input[type="password"]{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02);color:#e6f2f1}
+  .close-x{background:transparent;border:none;color:var(--muted);font-size:20px;cursor:pointer;float:right}
+  /* toast */
+  .toast{position:fixed;right:18px;bottom:18px;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#04251a;padding:12px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.4);font-weight:700;display:none;z-index:1200}
+  /* small utilities */
+  .kicker{font-size:13px;color:var(--muted);margin-bottom:8px}
+  .meta{font-size:13px;color:var(--muted)}
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(16px);transition:all .6s cubic-bezier(.2,.9,.2,1)}
+  .reveal.visible{opacity:1;transform:none}
+  /* tooltip simple */
+  .tt{position:relative}
+  .tt:hover::after{content:attr(data-tip);position:absolute;left:0;top:110%;background:#04251a;color:var(--accent-2);padding:6px 8px;border-radius:8px;font-size:13px;white-space:nowrap}
+
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">Shariah Trades</div>
+    <nav>
+      <a href="project.html">Home</a>
+      
+      <a href="Why.choose.us.html">Why Choose Us</a>
+          <a href="how.it.works.html">How it Works</a>
+          <a href="product.html">product & service</a>
+           <a href="About.us.html">Who we are</a>
+      
+    </nav>
+  </header>
+
+  <main>
+    <h1>How It Works — Your halal gold journey</h1>
+    <p class="lead muted">Four simple steps: create locker, buy at live market rates, rest assured with secure vaults, and manage anytime from your dashboard.</p>
+
+    <section class="steps" aria-label="How it works steps">
+
+      <!-- Step 1 -->
+      <article class="step-card reveal" id="step1">
+        <div class="step-head">
+          <div class="icon">1</div>
+          <div>
+            <div class="title">Step 1 — Open your <span style="color:var(--accent-2)">Digital Gold Locker</span></div>
+            <div class="kicker">Create a secure, Shariah-compliant locker to hold your digital gold.</div>
+          </div>
+        </div>
+
+        <p class="muted">Quick sign-up, locker issuance, and immediate access to buy/sell. Your locker is a unique ID mapped to physically-backed bullion stored in our vaults.</p>
+
+        <div class="info-row">
+          <button class="cta-btn" id="openLockerBtn" aria-haspopup="dialog" aria-controls="lockerModal">Open Digital Gold Locker</button>
+          <div class="pill tt" data-tip="We only request essential info & follow privacy-first policies">Privacy-first</div>
+          <div class="pill">KYC-secure</div>
+        </div>
+
+        <div class="muted" style="margin-top:12px">After creating a locker you'll receive:
+          <ul style="margin:8px 0 0 18px;color:var(--muted)">
+            <li>Locker ID (e.g., <code id="lockerPreview">—</code>)</li>
+            <li>Instant dashboard access</li>
+            <li>Email confirmation & receipts</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- Step 2 -->
+      <article class="step-card reveal" id="step2">
+        <div class="step-head">
+          <div class="icon">2</div>
+          <div>
+            <div class="title">Step 2 — Buy Gold at Live Market Rates</div>
+            <div class="kicker">Transparent pricing, instant execution, and tiny minimum investments.</div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px" class="live-box">
+          <div style="flex:1">
+            <div class="small">Live Gold Rate (per 10 g)</div>
+            <div class="price" id="livePrice">₹ —</div>
+            <div class="meta" id="priceDelta">—</div>
+          </div>
+          <div style="width:38%;min-width:160px">
+            <canvas class="spark" id="sparkline" width="220" height="40" aria-hidden="true"></canvas>
+            <div style="font-size:12px;color:var(--muted);text-align:right;margin-top:6px">Real-time · Auto-updating</div>
+          </div>
+        </div>
+
+        <p class="muted" style="margin-top:12px">Click "Buy" on your dashboard to execute an order—prices are quoted live and executed immediately. You always purchase actual physical gold represented in your locker.</p>
+
+        <div style="margin-top:12px">
+          <button class="cta-btn" id="demoBuy">Simulate Buy</button>
+          <div class="pill">Live quotes</div>
+          <div class="pill">No hidden spreads</div>
+        </div>
+      </article>
+
+      <!-- Step 3 -->
+      <article class="step-card reveal" id="step3">
+        <div class="step-head">
+          <div class="icon">3</div>
+          <div>
+            <div class="title">Step 3 — Secure Vault Storage (100% Physically Backed)</div>
+            <div class="kicker">We store the bullion — you own the ounces.</div>
+          </div>
+        </div>
+
+        <p class="muted">Every digital unit corresponds to audited physical gold kept in internationally certified vaults. Vault partners are contracted, insured, and undergo regular third-party audits.</p>
+
+        <div class="accordion" aria-hidden="false">
+          <div class="acc-item">
+            <button class="acc-btn" aria-expanded="false"><span>Vault Locations & Security</span><span class="meta">+</span></button>
+            <div class="acc-panel">
+              <p class="muted">Vaults located in major hubs (e.g., Mumbai, Dubai, Zurich). Multi-layer physical security, biometric access, CCTV, and segregated accounts per user where applicable.</p>
+            </div>
+          </div>
+          <div class="acc-item">
+            <button class="acc-btn" aria-expanded="false"><span>Insurance & Audits</span><span class="meta">+</span></button>
+            <div class="acc-panel"><p class="muted">Comprehensive insurance covers theft & transit. Independent audit reports are published periodically to confirm physical backing and custody.</p></div>
+          </div>
+          <div class="acc-item">
+            <button class="acc-btn" aria-expanded="false"><span>Redemption & Chain of Custody</span><span class="meta">+</span></button>
+            <div class="acc-panel"><p class="muted">You may redeem physical bullion (subject to minimums) — full chain-of-custody paperwork is provided and gold is delivered insured to verified addresses.</p></div>
+          </div>
+        </div>
+
+        <div class="muted" style="margin-top:12px">Documentation & manifests are available upon request. We keep transparent records for trust and compliance.</div>
+      </article>
+
+      <!-- Step 4 -->
+      <article class="step-card reveal" id="step4">
+        <div class="step-head">
+          <div class="icon">4</div>
+          <div>
+            <div class="title">Step 4 — Access, Track, Sell, or Redeem Anytime</div>
+            <div class="kicker">Full control from your dashboard — 24/7.</div>
+          </div>
+        </div>
+
+        <p class="muted">Your dashboard shows locker balance, transaction history, certifications, and instant action buttons for Sell, Transfer, or Request Redemption.</p>
+
+        <div class="info-row" style="margin-top:12px">
+          <div class="pill">Sell at market</div>
+          <div class="pill">Transfer to another locker</div>
+          <div class="pill">Request physical delivery</div>
+        </div>
+
+        <div class="accordion" style="margin-top:12px">
+          <div class="acc-item">
+            <button class="acc-btn" aria-expanded="false"><span>Sell Flow</span><span class="meta">+</span></button>
+            <div class="acc-panel"><p class="muted">Place a sell order—get live quote, confirm, and funds are credited to your linked payout method. Settlement and receipts provided instantly.</p></div>
+          </div>
+          <div class="acc-item">
+            <button class="acc-btn" aria-expanded="false"><span>Transfer & Gifting</span><span class="meta">+</span></button>
+            <div class="acc-panel"><p class="muted">Transfer units to another verified locker (family, trust) — minimal fees and instant ledger update. Useful for gifting zakat or family portfolios.</p></div>
+          </div>
+          <div class="acc-item">
+            <button class="acc-btn" aria-expanded="false"><span>Tax & Statements</span><span class="meta">+</span></button>
+            <div class="acc-panel"><p class="muted">Download monthly statements, transaction receipts, and certification docs for accounting and audit purposes.</p></div>
+          </div>
+        </div>
+
+        <div class="muted" style="margin-top:12px">Notifications, email receipts, and downloadable manifests give you control and auditability for every action.</div>
+      </article>
+
+    </section>
+
+  </main>
+</div>
+
+<!-- locker modal -->
+<div class="modal" id="lockerModal" role="dialog" aria-modal="true" aria-labelledby="lockerTitle">
+  <div class="modal-card" role="document">
+    <button class="close-x" id="closeLocker" aria-label="Close">✕</button>
+    <h3 id="lockerTitle" style="margin-top:4px;color:var(--accent)">Create Digital Gold Locker</h3>
+    <p class="muted">We require minimal details to create your locker. Your privacy is respected.</p>
+
+    <form id="lockerForm" style="margin-top:12px">
+      <div class="field"><label for="name">Full name</label><input id="name" name="name" type="text" required/></div>
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required/></div>
+      <div class="field"><label for="password">Create password</label><input id="password" name="password" type="password" minlength="6" required/></div>
+
+      <div style="display:flex;gap:10px;margin-top:12px;align-items:center">
+        <button type="submit" class="cta-btn" style="flex-shrink:0">Create Locker</button>
+        <div class="hint muted">You can complete KYC later to unlock full features.</div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast">Locker created — ID: <span id="toastId">—</span></div>
+
+<script>
+/* -----------------------------
+  Utility: small helper functions
+------------------------------*/
+const $ = (sel, root=document)=> root.querySelector(sel);
+const $$ = (sel, root=document)=> Array.from(root.querySelectorAll(sel));
+
+/* -----------------------------
+  Modal / Locker flow (Step 1)
+------------------------------*/
+const openLockerBtn = $('#openLockerBtn');
+const lockerModal = $('#lockerModal');
+const closeLocker = $('#closeLocker');
+const lockerForm = $('#lockerForm');
+const toast = $('#toast');
+const toastId = $('#toastId');
+const lockerPreview = $('#lockerPreview');
+
+function genLockerId(){
+  // e.g., ST-2025-XXXX where XXXX is random
+  const rnd = Math.floor(1000 + Math.random()*9000);
+  const year = new Date().getFullYear();
+  return `ST-${year}-${rnd}`;
+}
+
+openLockerBtn.addEventListener('click', ()=> {
+  lockerModal.style.display = 'flex';
+  // focus first input for accessibility
+  setTimeout(()=>$('#name').focus(),100);
+});
+
+closeLocker.addEventListener('click', ()=> {
+  lockerModal.style.display = 'none';
+});
+
+lockerForm.addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const name = $('#name').value.trim();
+  const email = $('#email').value.trim();
+  if(!name || !email){ alert('Please complete required fields.'); return; }
+  const id = genLockerId();
+  // "Create" account - store minimal demo data in localStorage (demo-only)
+  const account = {id, name, email, createdAt: new Date().toISOString()};
+  localStorage.setItem('st_account', JSON.stringify(account));
+  // update UI
+  lockerPreview.textContent = id;
+  toastId.textContent = id;
+  // show toast
+  toast.style.display = 'block';
+  setTimeout(()=> toast.style.opacity = '1', 40);
+  // close modal after short delay
+  setTimeout(()=> {
+    lockerModal.style.display = 'none';
+    setTimeout(()=> {
+      toast.style.opacity = '0';
+      setTimeout(()=> toast.style.display = 'none', 350);
+    }, 3200);
+  }, 900);
+});
+
+/* If account already exists, show preview */
+document.addEventListener('DOMContentLoaded', ()=>{
+  const ex = localStorage.getItem('st_account');
+  if(ex){
+    try{
+      const obj = JSON.parse(ex);
+      lockerPreview.textContent = obj.id || '—';
+    }catch(e){}
+  }
+});
+
+/* -----------------------------
+  Step 2 — Live price + sparkline
+------------------------------*/
+const livePriceEl = $('#livePrice');
+const priceDeltaEl = $('#priceDelta');
+const spark = $('#sparkline');
+const ctx = spark.getContext('2d');
+
+// simulation state
+let basePrice = 59500 + Math.floor(Math.random()*3000); // per 10g
+let prices = Array.from({length:40}, ()=> basePrice + Math.round((Math.random()-0.5)*120));
+
+function drawSpark(){
+  const w = spark.width;
+  const h = spark.height;
+  ctx.clearRect(0,0,w,h);
+  // background subtle
+  ctx.fillStyle = 'rgba(255, 214, 102, 0.04)';
+  ctx.fillRect(0,0,w,h);
+  // line
+  ctx.beginPath();
+  const min = Math.min(...prices);
+  const max = Math.max(...prices);
+  const range = Math.max(1, max-min);
+  prices.forEach((p,i)=>{
+    const x = (i/(prices.length-1))*w;
+    const y = h - ((p-min)/range)*h;
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#ffd966';
+  ctx.stroke();
+  // fill gradient
+  const grad = ctx.createLinearGradient(0,0,0,h);
+  grad.addColorStop(0,'rgba(255,217,102,0.12)');
+  grad.addColorStop(1,'rgba(255,217,102,0.02)');
+  ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+}
+
+function tickPrice(){
+  const last = prices[prices.length-1];
+  const delta = Math.round((Math.random()-0.48)*130);
+  const next = Math.max(30000, last + delta);
+  prices.push(next);
+  if(prices.length>40) prices.shift();
+  drawSpark();
+  livePriceEl.textContent = '₹ ' + next.toLocaleString('en-IN');
+  const diff = next - basePrice;
+  const sign = diff>=0?'+':'';
+  priceDeltaEl.textContent = `${sign}${diff.toLocaleString('en-IN')} vs base`;
+  // subtle flash
+  livePriceEl.animate([{transform:'translateY(-6px)'},{transform:'none'}],{duration:220});
+}
+
+drawSpark();
+tickPrice();
+setInterval(tickPrice, 1400 + Math.random()*1400);
+
+/* Demo Buy button shows a quick toast */
+$('#demoBuy').addEventListener('click', ()=>{
+  const id = localStorage.getItem('st_account') ? JSON.parse(localStorage.getItem('st_account')).id : 'No-Locker';
+  const msg = id === 'No-Locker' ? 'Please create a locker first.' : `Buy executed — credited to ${id}`;
+  // small alert-like toast
+  const tmp = document.createElement('div');
+  tmp.className = 'toast';
+  tmp.style.right = '18px'; tmp.style.bottom = '80px';
+  tmp.style.display = 'block'; tmp.textContent = msg;
+  document.body.appendChild(tmp);
+  setTimeout(()=> tmp.style.opacity = '1', 40);
+  setTimeout(()=> { tmp.style.opacity = '0'; setTimeout(()=> tmp.remove(),400); }, 2600);
+});
+
+/* -----------------------------
+  Accordions (steps 3 & 4)
+------------------------------*/
+$$('.acc-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const expanded = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', !expanded);
+    const panel = btn.nextElementSibling;
+    if(!expanded){ panel.style.display = 'block'; btn.querySelector('.meta').textContent = '−'; }
+    else { panel.style.display = 'none'; btn.querySelector('.meta').textContent = '+'; }
+  });
+});
+
+/* -----------------------------
+  Scroll reveal for step cards
+------------------------------*/
+const reveals = $$('.reveal');
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(ent=>{
+    if(ent.isIntersecting){ ent.target.classList.add('visible'); obs.unobserve(ent.target); }
+  });
+},{threshold:0.12});
+reveals.forEach(r=>obs.observe(r));
+
+/* small accessibility: close modal with ESC */
+document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') lockerModal.style.display='none'; });
+ 
+
+</script>
+</body>
+</html>

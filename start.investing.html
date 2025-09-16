@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Start Investing – Shariah Trades</title>
+<style>
+  body {
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    margin:0;
+    background: url('https://tcmagazine.info/wp-content/uploads/2023/08/Investing-in-the-Stock-Market-800x400.jpg') no-repeat center center/cover;
+    color:#f8fafc;
+    line-height:1.6;
+    position:relative;
+  }
+  body::before {
+    content:"";
+    position:absolute; inset:0;
+    background: rgba(26, 30, 50, 0.75);
+    z-index:0;
+  }
+  header {
+    position:fixed;
+    width:100%;
+    top:0;
+    left:0;
+    background: rgba(0,0,0,0.6);
+    z-index:10;
+    display:flex;
+    justify-content:center;
+    padding:12px 0;
+  }
+  nav a {
+    color:white;
+    text-decoration:none;
+    margin: 0 15px;
+    font-weight:600;
+    transition:0.3s;
+  }
+  nav a.active { color:#fbbf24; border-bottom:2px solid #fbbf24; padding-bottom:2px; }
+  section { position:relative; z-index:1; max-width:1000px; margin:100px auto 60px; padding:20px; }
+  h1,h2,h3 { color:#fbbf24; text-align:center; margin-bottom:20px;}
+  h3 { color:#38bdf8; margin-top:20px; }
+  p { text-align:justify; margin-bottom:12px; }
+  .btn { display:inline-block; margin:8px; padding:10px 20px; border:none; border-radius:8px; background:#fbbf24; color:#042; font-weight:bold; cursor:pointer; transition:0.3s; text-decoration:none; }
+  .btn:hover { background:#facc15; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:20px; margin-top:20px; }
+  .card { background: rgba(255,255,255,0.08); padding:20px; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.3); }
+  form { background: rgba(0,0,0,0.6); padding:30px; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,0.4); margin-top:20px; }
+  input, select, button { width:100%; padding:10px; margin-top:5px; margin-bottom:15px; border-radius:8px; border:none; }
+  #dashboard { background: rgba(255,255,255,0.08); padding:20px; border-radius:12px; margin-top:30px; }
+  .hidden { display:none; }
+  table { width:100%; border-collapse:collapse; color:#f8fafc; }
+  table th, table td { padding:10px; border-bottom:1px solid #fbbf24; text-align:left; }
+  #goldResult { font-size:1.3rem; margin:10px 0; opacity:0; transition: opacity 0.8s ease, transform 0.8s ease; }
+  #goldResult.show { opacity:1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <a href="#hero">Home</a>
+    <a href="#formSection" id="startNav">Start Investing</a>
+  
+         <a href="project.html">Home</a>
+         <a href="Why.choose.us.html">Why Choose Us</a>
+          <a href="how.it.works.html">How it Works</a>
+          <a href="product.html">product & service</a>
+           <a href="About.us.html">Who we are</a>
+      
+  </nav>
+</header>
+
+<!-- Hero Section -->
+<section id="hero" class="hero">
+  <h1>Begin Your Halal Gold Journey Today</h1>
+  <p>Buy, store, and manage gold the Shariah-compliant way — backed by 100% physical gold.</p>
+  <a href="#formSection" class="btn">Create Your Account</a>
+</section>
+
+<!-- Start Investing Form -->
+<section id="formSection">
+  <h2>Start Your Halal Investment</h2>
+
+  <!-- Animated Gold Calculator -->
+  <div class="card">
+    <h3>💰 How Much Gold Can You Buy?</h3>
+    <input type="number" id="goldAmount" placeholder="Enter amount in INR">
+    <button class="btn" onclick="calculateGold()">Calculate</button>
+    <p id="goldResult">0 g of gold</p>
+  </div>
+
+  <!-- Step 1 -->
+  <form id="formStep1">
+    <h3>Step 1: Personal Information</h3>
+    <input type="text" id="iname" placeholder="Full Name" required>
+    <input type="email" id="iemail" placeholder="Email" required>
+    <input type="tel" id="iphone" placeholder="Phone Number" required>
+    <button type="button" class="btn" onclick="nextStep()">Next</button>
+  </form>
+
+  <!-- Step 2 -->
+  <form id="formStep2" class="hidden">
+    <h3>Step 2: Investment Preferences</h3>
+    <input type="number" id="iamount" placeholder="Investment Amount (INR)" min="1" required>
+    <select id="ipreference" required>
+      <option value="">Select Investment Preference</option>
+      <option value="long-term">Long-term Holding</option>
+      <option value="trading">Active Trading</option>
+      <option value="gift">Gift Gold</option>
+    </select>
+    <button type="submit" class="btn">Invest Now</button>
+    <button type="button" class="btn" onclick="prevStep()">Back</button>
+  </form>
+
+  <p id="investMsg"></p>
+
+  <!-- Dashboard -->
+  <div id="dashboard">
+    <h3>Investment Dashboard</h3>
+    <p>Total Investment: ₹<span id="totalInvestment">0</span></p>
+    <p>Total Gold Stored: <span id="totalGold">0</span> g</p>
+    <table>
+      <thead>
+        <tr><th>#</th><th>Name</th><th>Amount (₹)</th><th>Gold (g)</th><th>Preference</th><th>Ref</th></tr>
+      </thead>
+      <tbody id="transactions">
+      </tbody>
+    </table>
+  </div>
+
+</section>
+
+<script>
+  // Gold rate (INR per gram)
+  const goldRatePerGram = 7000;
+
+  function calculateGold(){
+    const amount = Number(document.getElementById('goldAmount').value);
+    if(!amount || amount<=0){ 
+      document.getElementById('goldResult').textContent = 'Enter a valid amount';
+      document.getElementById('goldResult').classList.add('show');
+      return; 
+    }
+    const grams = (amount / goldRatePerGram).toFixed(3);
+    const result = document.getElementById('goldResult');
+    result.textContent = `${grams} g of gold can be bought`;
+    result.classList.add('show');
+    // simple animation
+    result.style.transform = 'translateY(-10px)';
+    setTimeout(()=>{ result.style.transform='translateY(0)'; },300);
+  }
+
+  // Two-step form
+  const step1 = document.getElementById('formStep1');
+  const step2 = document.getElementById('formStep2');
+
+  function nextStep(){
+    if(step1.checkValidity()){
+      step1.classList.add('hidden');
+      step2.classList.remove('hidden');
+    } else { step1.reportValidity(); }
+  }
+
+  function prevStep(){
+    step2.classList.add('hidden');
+    step1.classList.remove('hidden');
+  }
+
+  // Investment Data & Dashboard
+  let investments = [];
+  let total = 0;
+  let totalGold = 0;
+
+  document.getElementById('formStep2').addEventListener('submit', function(e){
+    e.preventDefault();
+    const name = document.getElementById('iname').value.trim();
+    const amount = Number(document.getElementById('iamount').value);
+    const pref = document.getElementById('ipreference').value;
+
+    if(!amount || !pref){ return; }
+
+    const ref = 'INV'+Math.floor(Math.random()*90000+10000);
+    const grams = parseFloat((amount / goldRatePerGram).toFixed(3));
+    investments.push({name, amount, grams, pref, ref});
+    total += amount;
+    totalGold += grams;
+
+    // Update dashboard
+    document.getElementById('totalInvestment').textContent = total;
+    document.getElementById('totalGold').textContent = totalGold.toFixed(3);
+    const tbody = document.getElementById('transactions');
+    tbody.innerHTML = '';
+    investments.forEach((inv,i)=>{
+      const row = `<tr><td>${i+1}</td><td>${inv.name}</td><td>${inv.amount}</td><td>${inv.grams}</td><td>${inv.pref}</td><td>${inv.ref}</td></tr>`;
+      tbody.innerHTML += row;
+    });
+
+    document.getElementById('investMsg').textContent = `Thank you ${name}! Your investment of ₹${amount} (${grams} g gold) is recorded. Ref: ${ref}`;
+    step2.reset();
+    step2.classList.add('hidden');
+    step1.classList.remove('hidden');
+  });
+
+  // Nav scroll & active link
+  const startNav = document.getElementById('startNav');
+  const investSection = document.getElementById('formSection');
+  startNav.addEventListener('click', e => {
+    e.preventDefault();
+    investSection.scrollIntoView({behavior:'smooth'});
+    document.querySelectorAll('nav a').forEach(a=>a.classList.remove('active'));
+    startNav.classList.add('active');
+  });
+  window.addEventListener('scroll', ()=>{
+    const sectionTop = investSection.offsetTop-120;
+    const sectionBottom = sectionTop+investSection.offsetHeight;
+    if(window.scrollY>=sectionTop && window.scrollY<sectionBottom){
+      document.querySelectorAll('nav a').forEach(a=>a.classList.remove('active'));
+      startNav.classList.add('active');
+    } else { startNav.classList.remove('active'); }
+  });
+</script>
+</body>
+</

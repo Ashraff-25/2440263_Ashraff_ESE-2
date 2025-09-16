@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Shariah Trades — Buy & Store Gold the Shariah Way</title>
+  <style>
+    /* ---------- Reset & base ---------- */
+    :root{
+      --bg:#081316; /* deep teal/near-black */
+      --card:#0e2730;
+      --muted:#fdfdfd;
+      --accent:#d6a500; /* gold */
+      --accent-2:#ffd966;
+      --glass: rgba(255,255,255,0.04);
+      --glass-2: rgba(255,255,255,0.02);
+      --radius:14px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: radial-gradient(1200px 500px at 10% 10%, rgba(25, 201, 104, 0.6), transparent),
+                  radial-gradient(900px 300px at 90% 80%, rgba(1, 150, 164, 0.563), transparent),
+                  var(--bg);
+      color:#e6f2f1;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow-x:hidden;
+    }
+    nav a:hover {
+      color: #facc15;
+    }
+    a{color:inherit;text-decoration:none}
+    .container{max-width:1200px;margin:0 auto;padding:48px 24px}
+
+    /* ---------- Top Nav ---------- */
+    header{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;border-radius:20px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{
+      width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#ffcf67);display:grid;place-items:center;box-shadow:0 6px 18px rgba(214,165,0,0.18);
+      transform:rotate(-12deg);
+    }
+    .logo svg{width:34px;height:34px}
+    .brand h1{font-size:18px;margin:0}
+    .brand p{margin:0;font-size:12px;color:var(--muted)}
+    nav{display:flex;gap:16px;align-items:center}
+    .btn{padding:10px 16px;border-radius:12px;font-weight:600;cursor:pointer;border:1px solid transparent}
+    .btn-ghost{background:transparent;color:var(--muted)}
+    .cta{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#04251a;box-shadow:0 10px 30px rgba(214,165,0,0.14);}
+
+    /* ---------- Hero ---------- */
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:32px;align-items:center;padding:48px 0}
+    .hero-left{padding:28px}
+    .eyebrow{display:inline-flex;gap:10px;align-items:center;background:var(--glass);padding:6px 10px;border-radius:999px;font-size:13px;color:var(--accent-2);backdrop-filter: blur(6px);}
+    .headline{font-size:44px;line-height:1.02;margin:16px 0;font-weight:700}
+    .sub{color:var(--muted);font-size:16px;margin-bottom:22px}
+    .cta-row{display:flex;gap:12px}
+
+    /* key highlights */
+    .highlights{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+    .chip{background:linear-gradient(180deg,var(--glass),var(--glass-2));padding:12px 14px;border-radius:12px;display:flex;gap:12px;align-items:center;min-width:220px}
+    .chip .dot{width:14px;height:14px;border-radius:50%;background:var(--accent);display:inline-block}
+    .chip p{margin:0;font-size:14px;color:var(--muted)}
+
+    /* right card - digital locker */
+    .locker-card{background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));border-radius:20px;padding:18px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.03)}
+    .price-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .price{font-size:22px;font-weight:700}
+    .subsmall{font-size:12px;color:var(--muted)}
+    .wallet{margin-top:18px;display:flex;gap:12px;align-items:center}
+    .vault{flex:0 0 68px;height:68px;border-radius:12px;background:linear-gradient(135deg,#062b2e,#0b4140);display:grid;place-items:center}
+    .vault svg{width:34px;height:34px}
+
+    /* animated gold coin */
+    .coin{position:absolute;right:-40px;top:-40px;width:220px;height:220px;border-radius:50%;background:conic-gradient(from 200deg,#ffd966, #d6a500, #ffd966);filter:blur(22px);opacity:0.14;transform:rotate(20deg)}
+
+    /* ---------- Features / Why section ---------- */
+    .why{margin-top:40px;padding:32px;border-radius:18px;background:linear-gradient(90deg, rgba(255,255,255,0.015), transparent);display:flex;gap:20px;align-items:center}
+    .why-left{flex:1}
+    .why-right{flex:1;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .feature{background:var(--card);padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,0.02)}
+    .feature h4{margin:0 0 6px 0}
+    .feature p{margin:0;color:var(--muted);font-size:13px}
+
+    /* ---------- subtle animated particles ---------- */
+    .particles{position:fixed;left:0;top:0;pointer-events:none;width:100%;height:100%;z-index:0}
+    .particle{position:absolute;width:6px;height:6px;border-radius:999px;background:rgba(255,214,102,0.06);box-shadow:0 0 20px rgba(255,214,102,0.06)}
+
+    /* ---------- scroll reveal ---------- */
+    .reveal{opacity:0;transform:translateY(18px);transition:all 700ms cubic-bezier(.2,.9,.2,1)}
+    .reveal.visible{opacity:1;transform:none}
+
+    /* ---------- footer ---------- */
+    footer{margin-top:56px;color:var(--muted);font-size:13px;padding:28px 0}
+
+    /* ---------- responsive ---------- */
+    @media (max-width:980px){
+      .hero{grid-template-columns:1fr;}
+      .hero-right{order:-1}
+      .headline{font-size:34px}
+    }
+
+    /* ---------- Animations ---------- */
+    @keyframes floatY{0%{transform:translateY(0)}50%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+    .floating{animation:floatY 4s ease-in-out infinite}
+    @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.02)}100%{transform:scale(1)}}
+    .pulse{animation:pulse 3s ease-in-out infinite}
+    .btn-shimmer{position:relative;overflow:hidden}
+    .btn-shimmer::after{content:'';position:absolute;left:-40%;top:0;width:40%;height:100%;transform:skewX(-18deg);background:linear-gradient(90deg, rgba(255,255,255,0.08), rgba(255,255,255,0.18), rgba(255,255,255,0.06));transition:all 650ms}
+    .btn-shimmer:hover::after{left:120%}
+
+    /* subtle ring on focus */
+    .cta:focus{outline:none;box-shadow:0 8px 30px rgba(214,165,0,0.22)}
+     spline-viewer.robot {
+      position: fixed;
+      top: 150px;
+      left: 450px;
+      width: 600px;
+      height: 700px;
+      z-index: -1; /* Always behind content */
+    }
+  </style>
+</head>
+<body>
+    <script type="module" src="https://unpkg.com/@splinetool/viewer@1.10.57/build/spline-viewer.js"></script>
+<spline-viewer class="robot" url="https://prod.spline.design/mvbk51TFXhBDk4Ns/scene.splinecode"></spline-viewer>
+  <div class="particles" id="particles"></div>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo floating" aria-hidden>
+          <!-- simple stylized 'G' icon -->
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3C7.03 3 3 7.03 3 12s4.03 9 9 9c4.97 0 9-4.03 9-9 0-4.97-4.03-9-9-9z" fill="#072826"/><path d="M8.5 12a3.5 3.5 0 013.5-3.5h3" stroke="#ffd966" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <h1>Shariah Trades</h1>
+          <p>Buy & store gold the Shariah way</p>
+        </div>
+      </div>
+      <nav>
+         <a href="project.html">Home</a>
+         <a href="Why.choose.us.html">Why Choose Us</a>
+          <a href="how.it.works.html">How it Works</a>
+          <a href="product.html">product & service</a>
+           <a href="About.us.html">Who we are</a>
+           <a href="start.investing.html">Start-Investing</a>
+           <a href="#login">login</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-left">
+          <span class="eyebrow">🟡 100% Shariah-Compliant</span>
+          <h2 class="headline reveal">Buy & Store Gold the Shariah Way</h2>
+          <p class="sub reveal">Your halal, secure, and digital gold locker.</p>
+
+          <div class="cta-row reveal" style="margin-bottom:8px">
+            <button class="btn cta btn-shimmer" onclick="ctaStart()">Start Investing</button>
+            <button class="btn btn-ghost" onclick="scrollToWhy()">Learn More</button>
+          </div>
+
+          <div class="highlights">
+            <div class="chip reveal">
+              <div class="dot"></div>
+              <p><strong>100% Shariah-Compliant</strong><br><span style="color:var(--muted);font-size:13px">No riba, no speculation.</span></p>
+            </div>
+            <div class="chip reveal">
+              <div class="dot"></div>
+              <p><strong>Backed by Physical Gold</strong><br><span style="color:var(--muted);font-size:13px">Every purchase secured in vaults.</span></p>
+            </div>
+            <div class="chip reveal">
+              <div class="dot"></div>
+              <p><strong>Safe Digital Locker</strong><br><span style="color:var(--muted);font-size:13px">Store and track your gold easily.</span></p>
+            </div>
+            <div class="chip reveal">
+              <div class="dot"></div>
+              <p><strong>Real-Time Pricing</strong><br><span style="color:var(--muted);font-size:13px">Buy & sell at live market rates.</span></p>
+            </div>
+          </div>
+
+        </div>
+
+        <aside class="hero-right locker-card reveal" aria-label="Digital locker preview">
+          <div class="coin" aria-hidden></div>
+          <div class="price-row">
+            <div>
+              <div class="subsmall">Live Gold Rate</div>
+              <div class="price" id="goldPrice">₹ 0</div>
+            </div>
+            <div style="text-align:right">
+              <div class="subsmall">Your Locker</div>
+              <div style="font-weight:700">0.000 g</div>
+            </div>
+          </div>
+
+          <div class="wallet">
+            <div class="vault">
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="7" width="18" height="12" rx="2" fill="#062b2e"/><path d="M8 11h8" stroke="#ffd966" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </div>
+            <div style="flex:1">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>
+                  <div style="font-weight:700">Digital Gold Locker</div>
+                  <div class="subsmall">Secure vaults • Shariah-certified</div>
+                </div>
+                <div>
+                  <button class="btn btn-ghost" onclick="openLocker()">Open Locker</button>
+                </div>
+              </div>
+              <div style="margin-top:12px;color:var(--muted);font-size:13px">Quick actions: <span style="color:var(--accent-2);font-weight:600">Buy</span> • Sell • Transfer</div>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;display:flex;gap:12px">
+            <div style="flex:1;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);padding:12px;border-radius:10px;">
+              <div style="font-size:12px;color:var(--muted)">Vault Location</div>
+              <div style="font-weight:700">Mumbai Vault</div>
+            </div>
+            <div style="width:120px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);padding:12px;border-radius:10px;text-align:center;">
+              <div style="font-size:12px;color:var(--muted)">Insured</div>
+              <div style="font-weight:700">Yes</div>
+            </div>
+          </div>
+
+        </aside>
+      </section>
+
+      <section id="why" class="why reveal">
+        <div class="why-left">
+          <h3>Why Shariah Trades?</h3>
+          <p style="color:var(--muted);max-width:520px">We bring together faith, trust, and technology to give you the safest way to invest in gold. Unlike traditional methods, Shariah Trades provides a transparent, halal, and fully digital solution backed by physical gold.</p>
+          <p style="margin-top:12px"><strong style="color:var(--accent-2)">Open Your Digital Gold Locker Today.</strong></p>
+        </div>
+        <div class="why-right">
+          <div class="feature floating pulse">
+            <h4>Shariah-Certified</h4>
+            <p>Approved by recognised Shariah advisors with regular audits.</p>
+          </div>
+          <div class="feature floating pulse">
+            <h4>Physical Backing</h4>
+            <p>Each unit of digital gold corresponds to physical gold stored in vaults.</p>
+          </div>
+          <div class="feature floating pulse">
+            <h4>Transparent Pricing</h4>
+            <p>Real-time LME-linked prices with clear buy/sell spreads.</p>
+          </div>
+          <div class="feature floating pulse">
+            <h4>Secure & Insured</h4>
+            <p>Vault-level security and insured holdings for peace of mind.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap">
+          <div>© <strong>Shariah Trades</strong> — Halal, Digital, Secure.</div>
+          <div style="color:var(--muted)">Built with care • Privacy-first • Shariah-compliant</div>
+        </div>
+      </footer>
+
+    </main>
+  </div>
+  
+  
+  
+
+
+  <script>
+    // ---------- Simulated live price ticker (for demo) ----------
+    const goldPriceEl = document.getElementById('goldPrice');
+    // starting price sample (per 10 grams) - random realistic-ish INR number
+    let price = 59000 + Math.floor(Math.random()*9000);
+    function formatINR(n){ return '₹ ' + n.toLocaleString('en-IN'); }
+    function tickPrice(){
+      // small random walk
+      const delta = Math.round((Math.random()-0.48)*120);
+      price = Math.max(30000, price + delta);
+      goldPriceEl.textContent = formatINR(price);
+      // subtle highlight on change
+      goldPriceEl.style.transform = 'translateY(-6px)';
+      goldPriceEl.style.transition = 'transform 180ms ease';
+      setTimeout(()=>{ goldPriceEl.style.transform='none' }, 200);
+    }
+    tickPrice();
+    setInterval(tickPrice, 1800 + Math.random()*1500);
+
+    // ---------- scroll reveal simple ----------
+    const reveals = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target) } })
+    },{threshold:0.15});
+    reveals.forEach(r=>io.observe(r));
+
+    // ---------- particles generator ----------
+    const particlesEl = document.getElementById('particles');
+    function makeParticles(n=30){
+      for(let i=0;i<n;i++){
+        const el = document.createElement('div'); el.className='particle';
+        const size = 4 + Math.random()*10; el.style.width=size+'px'; el.style.height=size+'px';
+        el.style.left = (Math.random()*100)+'%'; el.style.top = (Math.random()*100)+'%';
+        el.style.opacity = Math.random()*0.12;
+        el.style.transform = 'translateY(0)';
+        particlesEl.appendChild(el);
+        // animate
+        const dur = 8000 + Math.random()*10000;
+        el.animate([{ transform: 'translateY(0px)' },{ transform: 'translateY(-40px)' },{ transform: 'translateY(0px)' }], { duration: dur, iterations: Infinity, easing:'ease-in-out', delay: Math.random()*2000 })
+      }
+    }
+    makeParticles(24);
+
+    // ---------- floating coin animation for fun (JS slight movement) ----------
+    const coin = document.querySelector('.coin');
+    let t=0; function animateCoin(){ t+=0.01; coin.style.transform = `rotate(${6*Math.sin(t)}deg) translateY(${6*Math.sin(t*1.2)}px)`; requestAnimationFrame(animateCoin) }
+    animateCoin();
+
+    // ---------- CTA handlers ----------
+    function ctaStart(){
+      // quick visual microinteraction
+      document.getElementById('startBtn').classList.add('pulse');
+      setTimeout(()=>document.getElementById('startBtn').classList.remove('pulse'),600);
+      alert('Welcome — This demo simulates the Start Investing flow. Replace alert with your modal or signup integration.');
+    }
+    function scrollToWhy(){ document.getElementById('why').scrollIntoView({behavior:'smooth',block:'center'}) }
+    function openLocker(){ alert('Open Locker — demo stub. Integrate with auth + locker UI.'); }
+
+    // ---------- Accessibility: keyboard focus on start button ----------
+    document.addEventListener('keydown', (e)=>{ if(e.key==='k' && (e.ctrlKey||e.metaKey)){ document.querySelector('.cta').focus(); } })
+
+  </script>
+</body>
+</html>
